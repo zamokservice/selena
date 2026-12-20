@@ -11,21 +11,20 @@ import Booking from './components/Booking.jsx';
 import Guides from './components/Guides.jsx';
 import Footer from './components/Footer.jsx';
 import { cities as configCities } from './data/site.js';
-import { calendarConfigured, loadCalendarSlots } from './googleCalendar.js';
+import { loadCalendarSlots } from './googleCalendar.js';
 
-// Cities with availability from Google Calendar when it is set up,
-// otherwise (or if it fails to load) from site.js.
+// Cities with availability from Google Calendar (via /api/availability),
+// or from site.js when the calendar isn't set up or fails to load.
 function useCities() {
   const [cities, setCities] = useState(configCities);
-  const [loading, setLoading] = useState(calendarConfigured);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!calendarConfigured) return;
     loadCalendarSlots(configCities)
       .then((slots) =>
         setCities(configCities.map((c) => ({ ...c, availability: { ...c.availability, slots: slots[c.id] } })))
       )
-      .catch((err) => console.error('Could not load Google Calendar, using site.js dates.', err))
+      .catch((err) => console.warn('Using site.js dates:', err.message))
       .finally(() => setLoading(false));
   }, []);
 
