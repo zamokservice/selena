@@ -7,21 +7,26 @@ export const fromKey = (key) => {
   return new Date(y, m - 1, d);
 };
 
-// A day is bookable from tomorrow on, inside the from/until window,
-// not blocked, and either on a weekly weekday or listed in `dates`.
+// A day is bookable from tomorrow on and not blocked. Then either:
+//  • `slots` (from Google Calendar) has times for it, or
+//  • it is inside the from/until window and on a weekly weekday or in `dates`.
 export function isAvailable(availability, date) {
-  const { weekdays = [], dates = [], blocked = [], from, until } = availability;
+  const { weekdays = [], dates = [], blocked = [], from, until, slots } = availability;
   const key = toKey(date);
   const tomorrow = new Date();
   tomorrow.setHours(0, 0, 0, 0);
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   if (date < tomorrow) return false;
+  if (blocked.includes(key)) return false;
+  if (slots) return Boolean(slots[key]?.length);
   if (from && key < from) return false;
   if (until && key > until) return false;
-  if (blocked.includes(key)) return false;
   return weekdays.includes(date.getDay()) || dates.includes(key);
 }
+
+// Time slots offered on a given day
+export const timesFor = (availability, key) => availability.slots?.[key] ?? availability.times;
 
 // First bookable date, searched up to two years ahead.
 export function nextAvailable(availability) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { booking, cities, profile, tourTypes } from '../data/site.js';
-import { formatDate, fromKey, isAvailable, nextAvailable, toKey } from '../availability.js';
+import { booking, profile, tourTypes } from '../data/site.js';
+import { formatDate, fromKey, isAvailable, nextAvailable, timesFor, toKey } from '../availability.js';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -60,7 +60,7 @@ function Calendar({ availability, selected, onSelect }) {
 
 const empty = { date: '', time: '', tour: tourTypes[0].id, guests: 2, name: '', email: '', phone: '', message: '' };
 
-export default function Booking({ cityId, onCityChange }) {
+export default function Booking({ cities, loading, cityId, onCityChange }) {
   const city = cities.find((c) => c.id === cityId) ?? cities[0];
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
@@ -158,6 +158,7 @@ export default function Booking({ cityId, onCityChange }) {
           </div>
 
           <p className="step">2 · Pick a date</p>
+          {loading && <p className="note left">Loading available dates…</p>}
           <Calendar
             availability={city.availability}
             selected={form.date}
@@ -168,7 +169,7 @@ export default function Booking({ cityId, onCityChange }) {
             <>
               <p className="step">3 · Pick a time</p>
               <div className="pills">
-                {city.availability.times.map((t) => (
+                {timesFor(city.availability, form.date).map((t) => (
                   <button
                     type="button"
                     key={t}

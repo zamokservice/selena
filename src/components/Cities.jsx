@@ -1,7 +1,6 @@
-import { cities } from '../data/site.js';
 import { nextAvailable } from '../availability.js';
 
-export default function Cities({ onBook }) {
+export default function Cities({ cities, onBook }) {
   return (
     <section className="section section--grey" id="cities">
       <div className="section__head">

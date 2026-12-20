@@ -267,6 +267,7 @@ textarea { resize: vertical; }
 .summary { background: #fff; border-left: 2px solid var(--ink); padding: 1rem 1.25rem; margin: .5rem 0 1.5rem; }
 .summary p { margin: .15rem 0; font-size: .9rem; }
 .note { font-size: .78rem; color: var(--muted); text-align: center; }
+.note.left { text-align: left; margin: 0 0 .75rem; }
 .error { color: #a33; font-size: .85rem; }
 .book__done { text-align: center; padding: 3rem 0; }
 .book__done .lead { margin: 1rem auto 2rem; }
